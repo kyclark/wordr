@@ -42,8 +42,7 @@ through UniFFI (the app itself is not written yet).
 - Swift tests (`ios/WordrCore/Tests`) check that Swift reaches Rust;
   after the build script, run them in a simulator with
   `xcodebuild test -scheme WordrCore -destination 'platform=iOS Simulator,name=iPhone 17'`
-  from `ios/WordrCore`. CI does not run them (no Xcode on its Linux and
-  Windows runners, and macOS runners are scarce).
+  from `ios/WordrCore`. CI does not run them.
 - The `uniffi-bindgen` binary needs `--features bindgen`, so CI and
   `cargo test` do not build it.
 
@@ -62,6 +61,8 @@ not run code from the downloaded sources; the script only reads them.
   (spoilers).
 - Run `cargo fmt` (80 columns) and
   `cargo clippy --all-targets -- -D warnings` before committing.
-- `.gitattributes` keeps `words/` byte for byte on Windows.
+- `.gitattributes` keeps `words/` byte for byte on any checkout.
 - CI (`.github/workflows/ci.yml`): fmt, tests, clippy, and the
-  examples on Linux, macOS, and Windows.
+  examples, on Linux only (the user's choice: macOS runners are scarce
+  and costly on a private repository). The iOS build and Swift tests
+  are run locally.

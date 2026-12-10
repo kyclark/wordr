@@ -32,12 +32,11 @@ jobs:
       - name: Format
         run: cargo fmt --check
 
+  # Linux only: the iOS builds and Swift tests run on the Mac with Xcode,
+  # macOS runners are scarce (and cost 10x on a private repository), and
+  # Windows adds nothing for an iPhone app.
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
