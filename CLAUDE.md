@@ -1,8 +1,9 @@
 # wordr
 
-Rules and word lists for a word-guessing game for iPhone, written for
-the user's wife. The Rust library (`src/`) is called from the SwiftUI app
-(`ios/Wordr`) through UniFFI (`ios/WordrCore`).
+Rules and word lists for a word-guessing game for iPhone and the web,
+written for the user's wife. The Rust library (`src/`) is called from the
+SwiftUI app (`ios/Wordr`) through UniFFI (`ios/WordrCore`), and from the
+web page (`web/`) through WebAssembly (`src/wasm.rs`).
 
 ## Decisions (the user's)
 
@@ -12,6 +13,9 @@ the user's wife. The Rust library (`src/`) is called from the SwiftUI app
   4 to 7, chosen by the player; 6 guesses at every length.
 - Personal use: installed from Xcode, not the App Store. `publish =
   false`. License BSD-3-Clause (the word lists carry their own notice).
+- 2026-12-10: the repository is public, and the web version is on
+  GitHub Pages (https://kyclark.github.io/wordr/), so she can play in a
+  browser without a paid Apple account. Both the user's choice.
 
 ## Behavior
 
@@ -67,6 +71,29 @@ the user's wife. The Rust library (`src/`) is called from the SwiftUI app
   The user's team ID is committed in the project (their choice), so
   signing works on a fresh checkout.
 
+## The web page (`web/`)
+
+- `src/wasm.rs` (wasm32 only) wraps `Game` for wasm-bindgen as
+  `WebGame`; marks travel as letters c/p/a. Refusals throw with
+  `GuessError`'s Display text. Keep rules out of it, as with `ffi.rs`.
+- `web/index.html` is one file (CSS, HTML, a JS module) ported from the
+  SwiftUI views: same layout, colours, messages, stats and share text.
+  It saves to localStorage under the app's UserDefaults keys prefixed
+  `wordr.`. `window.wordrDebug` exposes the game for tests.
+- `web/build.sh` builds `web/pkg/` (git-ignored) with the `web` cargo
+  profile (size-optimised; `release` is left alone for iOS).
+  `wasm-bindgen` is pinned `=0.2.130`; the CLI must match.
+- Icons in `web/` are resized from the app icon; `manifest.webmanifest`
+  and the apple-* meta tags make Add to Home Screen work.
+- Links to https://kyclark.github.io/ and its Games page (the user's
+  request).
+- `.github/workflows/pages.yml` publishes on every push to main.
+- Checking it: serve `web/` on port 8080 (8000 is taken by Docker on
+  the user's Mac); headless Chrome with `--remote-debugging-port` and a
+  small Node script over the DevTools protocol can type, tap and read
+  `wordrDebug`. Do not show the user the daily answer (screenshots of
+  a solved daily game show it).
+
 ## Publishing
 
 Not decided. `PUBLISHING.md` holds the notes: free vs. paid Apple
@@ -91,7 +118,7 @@ not run code from the downloaded sources; the script only reads them.
 - Run `cargo fmt` (80 columns) and
   `cargo clippy --all-targets -- -D warnings` before committing.
 - `.gitattributes` keeps `words/` byte for byte on any checkout.
-- CI (`.github/workflows/ci.yml`): fmt, tests, clippy, and the
-  examples, on Linux only (the user's choice: macOS runners are scarce
+- CI (`.github/workflows/ci.yml`): fmt, tests, clippy (also for
+  wasm32), and the examples, on Linux only (the user's choice: macOS runners are scarce
   and costly on a private repository). The iOS build and Swift tests
   are run locally.

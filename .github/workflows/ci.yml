@@ -42,9 +42,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          targets: wasm32-unknown-unknown
       - name: Test
         run: cargo test --locked
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Examples
         run: cargo build --locked --examples
+      - name: Clippy for WebAssembly
+        run: cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings

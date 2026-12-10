@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>wordr</title>
+<meta name="description" content="A word-guessing game: a daily word and unlimited practice, four to seven letters.">
+<meta name="theme-color" content="#F5F6F8">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wordr">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* "Ink & Marigold", as in the iPhone app (ios/Wordr/Wordr/Theme.swift) */
+:root {
+  --ground: #F5F6F8; --ink: #1C2030; --muted: #5B6273; --line: #D3D6DD;
+  --card: #FFFFFF; --correct: #3A43A8; --present: #F0B429; --absent: #E6E8EC;
+  --key: #E2E5EB;
+  --round: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tile: 52px; --key-h: 52px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); }
+body {
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--correct); outline-offset: 2px; }
+.app {
+  height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 0 calc(4px + env(safe-area-inset-bottom));
+}
+header { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px; flex: none; }
+.logo { font: 700 28px var(--round); letter-spacing: -.01em; margin: 0; }
+.logo span { color: var(--correct); }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 22px; }
+.icon svg { width: 22px; height: 22px; }
+.controls { display: flex; gap: 12px; justify-content: center; align-items: center; padding-top: var(--gap, 10px); flex: none; flex-wrap: wrap; }
+.seg { display: flex; padding: 3px; background: var(--absent); border-radius: 12px; }
+.seg button { border: 0; background: none; height: 38px; padding: 0 14px; border-radius: 9px; font-weight: 600; font-size: 15px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 1px rgba(28,32,48,.15); }
+.lengths { display: flex; gap: 4px; }
+.lengths button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: none; font: 700 16px var(--round); }
+.lengths button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.message { height: var(--msg-h, 52px); display: grid; place-items: center; flex: none; font-weight: 500; font-size: 15px; color: var(--muted); text-align: center; padding: 0 12px; }
+.pill {
+  border: 2px solid var(--ink); background: var(--ink); color: #fff; border-radius: 999px;
+  min-height: 50px; padding: 0 22px; font-weight: 600; font-size: 16px;
+}
+.pill.small { min-height: 40px; padding: 0 18px; font-size: 15px; }
+.pill.outline { background: none; color: var(--ink); border-color: var(--line); }
+.pill:active { opacity: .7; }
+.board-wrap { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; }
+.board { display: grid; gap: 6px; }
+.row { display: flex; gap: 6px; }
+.tile {
+  width: var(--tile); height: var(--tile); display: grid; place-items: center;
+  font: 700 calc(var(--tile) * .5) var(--round); text-transform: uppercase;
+  background: #fff; border: 2px solid var(--line); border-radius: min(8px, calc(var(--tile) / 6));
+}
+.tile.filled { border-color: var(--ink); }
+.tile.c { background: var(--correct); border-color: var(--correct); color: #fff; }
+.tile.p { background: var(--present); border-color: var(--present); border-radius: 50%; }
+.tile.a { background: var(--absent); border-color: var(--absent); color: var(--muted); }
+.tile.new { animation: reveal .35s var(--d, 0ms) backwards cubic-bezier(.3,1.4,.6,1); }
+@keyframes reveal {
+  from { background: #fff; border-color: var(--ink); color: var(--ink); border-radius: min(8px, calc(var(--tile) / 6)); transform: scale(1); }
+  60% { transform: scale(1.08); }
+}
+.row.shake { animation: shake .35s linear; }
+@keyframes shake { 0%,100% { transform: none; } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+.keyboard { flex: none; display: grid; gap: 8px; padding: 12px 6px 0; }
+.krow { display: flex; gap: 5px; justify-content: center; }
+.key {
+  flex: 1 1 0; max-width: 46px; height: var(--key-h); border: 0; border-radius: 8px; background: var(--key);
+  font: 600 19px var(--round); text-transform: uppercase; display: grid; place-items: center; padding: 0;
+  user-select: none; -webkit-user-select: none;
+}
+.key.wide { flex: 1.5 1 0; max-width: 70px; font: 600 14px system-ui, sans-serif; text-transform: none; }
+.key.c { background: var(--correct); color: #fff; }
+.key.p { background: var(--present); }
+.key.a { background: var(--ground); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+.key:active { opacity: .6; }
+.key svg { width: 22px; height: 22px; }
+footer { flex: none; text-align: center; font-size: 13px; color: var(--muted); padding: 8px 0 2px; }
+footer a { color: inherit; text-underline-offset: 3px; }
+/* Short screens (an iPhone SE): tighter, like the app */
+@media (max-height: 719px) { :root { --key-h: 46px; --gap: 4px; --msg-h: 44px; } .keyboard { padding-top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .tile.new, .row.shake { animation: none; } }
+
+/* Sheets: how to play, and results */
+dialog {
+  border: 0; padding: 0; width: min(520px, 100vw); max-width: 100vw; max-height: 92dvh;
+  margin: auto auto 0; border-radius: 18px 18px 0 0; background: var(--ground); color: var(--ink);
+  box-shadow: 0 -8px 40px rgba(28,32,48,.25);
+}
+@media (min-width: 600px) and (min-height: 700px) { dialog { margin: auto; border-radius: 18px; } }
+dialog::backdrop { background: rgba(28,32,48,.35); }
+dialog[open] { animation: up .25s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet:focus { outline: none; }
+.sheet { padding: 12px 24px calc(20px + env(safe-area-inset-bottom)); }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; margin-left: -12px; }
+.sheet-top .what { font-weight: 500; font-size: 15px; color: var(--muted); }
+.sheet h2 { font: 700 34px/1.15 var(--round); margin: 8px 0 0; }
+.sub { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+.legend { display: grid; gap: 12px; margin-top: 18px; }
+.legend div { display: flex; align-items: center; gap: 14px; font-size: 15px; }
+.legend .tile { --tile: 44px; flex: none; }
+.caps { font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--muted); margin: 28px 0 8px; }
+.notice { background: var(--card); border-radius: 12px; padding: 14px; font-size: 12px; color: var(--muted); white-space: pre-wrap; margin-top: 10px; }
+.tiny { text-align: center; font-size: 13px; color: var(--muted); margin-top: 24px; }
+.tiny a { color: inherit; }
+.pattern { display: grid; gap: 5px; margin-top: 16px; }
+.pattern div { display: flex; gap: 5px; }
+.pattern i { width: 22px; height: 22px; border-radius: 5px; display: block; }
+.pattern i.c { background: var(--correct); } .pattern i.p { background: var(--present); border-radius: 11px; } .pattern i.a { background: var(--absent); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px; }
+.stats div { background: var(--card); border-radius: 12px; padding: 10px 0; text-align: center; }
+.stats b { display: block; font: 700 24px var(--round); }
+.stats span { font-size: 12px; color: var(--muted); }
+.dist { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.dist div { display: flex; align-items: center; gap: 8px; }
+.dist em { font-style: normal; width: 12px; }
+.dist span { height: 20px; min-width: 30px; background: var(--absent); border-radius: 5px; text-align: right; padding-right: 8px; line-height: 20px; }
+.dist span.on { background: var(--correct); color: #fff; }
+.countdown { text-align: center; font-size: 15px; color: var(--muted); margin-top: 28px; }
+.actions { display: grid; gap: 10px; justify-items: center; margin-top: 14px; }
+.actions .outline { width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="icon" id="aboutBtn" aria-label="How to play">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>
+    </button>
+    <h1 class="logo" aria-label="wordr">word<span>r</span></h1>
+    <button class="icon" id="resultBtn" aria-label="Results">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>
+    </button>
+  </header>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Game">
+      <button data-mode="daily">Daily</button>
+      <button data-mode="practice">Practice</button>
+    </div>
+    <div class="lengths" role="group" aria-label="Word length" id="lengths"></div>
+  </div>
+  <div class="message" id="message" aria-live="polite"></div>
+  <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+  <div class="keyboard" id="keyboard"></div>
+  <footer><a href="https://kyclark.github.io/">Ken Youens-Clark</a> · <a href="https://kyclark.github.io/games">More games</a></footer>
+</div>
+
+<dialog id="about" aria-labelledby="aboutTitle"><div class="sheet" tabindex="-1" autofocus>
+  <div class="sheet-top"><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h2 id="aboutTitle">How to play</h2>
+  <p id="rules" style="margin:8px 0 0"></p>
+  <div class="legend">
+    <div><span class="tile c" aria-hidden="true">P</span><span><b>Square, filled:</b> in the word, in this spot</span></div>
+    <div><span class="tile p" aria-hidden="true">T</span><span><b>Round:</b> in the word, somewhere else</span></div>
+    <div><span class="tile a" aria-hidden="true">S</span><span><b>Faded:</b> not in the word, or not that many times</span></div>
+  </div>
+  <p class="sub" style="margin-top:18px">The daily word changes at midnight and is the same for everyone, on the web and on the iPhone app. Practice games are unlimited. On a computer, you can type.</p>
+  <p class="sub">On an iPhone, tap Share, then <b>Add to Home Screen</b>, to keep wordr with your apps.</p>
+  <div class="caps">WORD LISTS</div>
+  <div style="font-size:15px">From the English Speller Database (SCOWL) by Kevin Atkinson.</div>
+  <div class="notice" id="notice"></div>
+  <p class="tiny">wordr for the web · made at home<br><a href="https://kyclark.github.io/">kyclark.github.io</a> · <a href="https://github.com/kyclark/wordr">source</a></p>
+</div></dialog>
+
+<dialog id="result" aria-labelledby="headline"><div class="sheet" tabindex="-1" autofocus>
+  <div class="sheet-top"><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="what" id="rWhat"></span><span style="width:32px"></span></div>
+  <p class="sub" id="rDate"></p>
+  <h2 id="headline" style="font-size:38px;margin-top:2px"></h2>
+  <div class="pattern" id="rPattern" aria-label="Your guesses, as marks" role="img"></div>
+  <div class="stats" id="rStats"></div>
+  <div class="caps" style="margin-top:24px">GUESSES NEEDED</div>
+  <div class="dist" id="rDist"></div>
+  <div class="countdown" id="rCountdown"></div>
+  <div class="actions" id="rActions"></div>
+</div></dialog>
+
+<script type="module">
+import init, { WebGame, minLength, maxLength, maxGuesses, wordListNotice } from './pkg/wordr.js';
+await init();
+
+const $ = id => document.getElementById(id);
+const MIN = minLength(), MAX = maxLength(), GUESSES = maxGuesses();
+const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+
+// ---- Saving, in localStorage (the app's UserDefaults keys, prefixed):
+//   wordr.daily.<len>.<yyyy-mm-dd>  words guessed in that day's game
+//   wordr.practice.<len>.seed       the practice game's seed
+//   wordr.practice.<len>.guesses    its words guessed
+//   wordr.results.<len>             {yyyy-mm-dd: guesses}, 0 for a loss
+const store = {
+  get(k, fallback) { try { const v = localStorage.getItem('wordr.' + k); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(k, v) { try { localStorage.setItem('wordr.' + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem('wordr.' + k); } catch {} },
+};
+
+// ---- Days, on this device's calendar
+const pad = n => String(n).padStart(2, '0');
+const dayOf = (d = new Date()) => ({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
+const keyOf = day => `${day.y}-${pad(day.m)}-${pad(day.d)}`;
+const dateOf = day => new Date(day.y, day.m - 1, day.d);
+const addDays = (day, n) => { const t = dateOf(day); t.setDate(t.getDate() + n); return dayOf(t); };
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return y && m && d ? { y, m, d } : null; };
+const longDate = day => dateOf(day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
+// ---- The game on screen. The rules are in Rust; this keeps the typing,
+// saves games so they survive closing the page, and keeps daily results.
+const savedLen = store.get('length', 5);
+let mode = store.get('mode', 'daily') === 'practice' ? 'practice' : 'daily';
+let length = savedLen >= MIN && savedLen <= MAX ? savedLen : 5;
+let day = dayOf(), game, typed = '', message = '', revealRow = -1, finishTimer;
+
+const dailyKey = () => `daily.${length}.${keyOf(day)}`;
+function randomSeed() {
+  const a = new BigUint64Array(1); crypto.getRandomValues(a); return a[0].toString();
+}
+function load() {
+  typed = ''; message = ''; revealRow = -1;
+  let saved;
+  if (mode === 'daily') {
+    day = dayOf();
+    game = WebGame.daily(day.y, day.m, day.d, length);
+    saved = store.get(dailyKey(), []);
+  } else {
+    let seed = store.get(`practice.${length}.seed`, null);
+    if (typeof seed !== 'string' || !/^\d+$/.test(seed)) { seed = randomSeed(); store.set(`practice.${length}.seed`, seed); }
+    game = WebGame.random(length, BigInt(seed));
+    saved = store.get(`practice.${length}.guesses`, []);
+  }
+  // Restore by guessing the same words again
+  for (const w of Array.isArray(saved) ? saved : []) { try { game.guess(String(w)); } catch {} }
+  render();
+}
+function setMode(m) { if (m === mode) return; mode = m; store.set('mode', m); load(); }
+function setLength(n) { if (n === length) return; length = n; store.set('length', n); load(); }
+function newPractice() { store.del(`practice.${length}.seed`); store.del(`practice.${length}.guesses`); load(); }
+// A new day brings a new daily word
+function refreshDay() {
+  const today = dayOf();
+  if (keyOf(today) !== keyOf(day)) { day = today; if (mode === 'daily') load(); }
+}
+
+// ---- Typing
+function type(letter) {
+  if (game.status() !== 'playing' || typed.length >= length) return;
+  typed += letter; message = ''; render();
+}
+function deleteLetter() {
+  if (game.status() !== 'playing' || !typed) return;
+  typed = typed.slice(0, -1); message = ''; render();
+}
+function submit() {
+  if (game.status() !== 'playing') return;
+  if (typed.length < length) return refuse('Not enough letters');
+  try { game.guess(typed); } catch (e) { return refuse(e.message || String(e)); }
+  typed = ''; message = ''; revealRow = game.words().length - 1;
+  save(); render();
+}
+function refuse(text) {
+  message = text; render();
+  const row = $('board').children[game.words().length];
+  if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
+}
+function save() {
+  const words = game.words(), status = game.status();
+  if (mode === 'daily') {
+    store.set(dailyKey(), words);
+    if (status !== 'playing') {
+      const results = dailyResults();
+      results[keyOf(day)] = status === 'won' ? words.length : 0;
+      store.set(`results.${length}`, results);
+      // Let the last row turn over, then show the result
+      clearTimeout(finishTimer);
+      finishTimer = setTimeout(() => openResult(), 1200 + length * 90);
+    }
+  } else {
+    store.set(`practice.${length}.guesses`, words);
+  }
+}
+
+// ---- Results
+function dailyResults() {
+  const r = store.get(`results.${length}`, {});
+  return r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+}
+function stats() {
+  const results = dailyResults(), s = { played: 0, solved: 0, streak: 0, best: 0, counts: Array(GUESSES).fill(0) };
+  const keys = Object.keys(results).filter(fromKey).sort();
+  s.played = keys.length;
+  for (const k of keys) { const g = results[k]; if (g > 0 && g <= GUESSES) { s.solved++; s.counts[g - 1]++; } }
+  // The streak runs back from today, or from yesterday while today is not played yet
+  let d = results[keyOf(day)] === undefined ? addDays(day, -1) : day;
+  while (results[keyOf(d)] > 0) { s.streak++; d = addDays(d, -1); }
+  // Best: the longest run of solved, consecutive days
+  let run = 0, prev = null;
+  for (const k of keys) {
+    if (!(results[k] > 0)) { run = 0; prev = null; continue; }
+    const cur = fromKey(k);
+    run = prev && keyOf(addDays(prev, 1)) === k ? run + 1 : 1;
+    prev = cur; s.best = Math.max(s.best, run);
+  }
+  return s;
+}
+// The marks as shapes, to share without giving the word away
+function shareText() {
+  const title = mode === 'daily' ? `wordr ${keyOf(day)} · ${length} letters` : `wordr practice · ${length} letters`;
+  const score = game.status() === 'won' ? `${game.words().length}/${GUESSES}` : `X/${GUESSES}`;
+  const grid = game.marks().map(m => [...m].map(c => ({ c: '🟦', p: '🟡', a: '⬜' })[c]).join(''));
+  return [`${title} · ${score}`, ...grid, 'https://kyclark.github.io/wordr/'].join('\n');
+}
+
+// ---- Drawing
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const markName = { c: 'right place', p: 'elsewhere', a: 'not in word' };
+function messageText() {
+  if (message) return message;
+  const st = game.status();
+  if (st === 'won') return `Got it in ${game.words().length}!`;
+  if (st === 'lost') return `The word was ${game.answer().toUpperCase()}`;
+  return mode === 'practice' ? `Practice · ${length} letters` : `${longDate(day)} · ${length} letters`;
+}
+function render() {
+  const st = game.status(), words = game.words(), marks = game.marks();
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  $('lengths').innerHTML = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i)
+    .map(n => `<button data-len="${n}" aria-pressed="${n === length}" aria-label="${n} letters">${n}</button>`).join('');
+  $('message').innerHTML = st !== 'playing' && !message
+    ? `<button class="pill small" id="seeResult">${esc(messageText())} · See result</button>`
+    : esc(messageText());
+
+  let html = '';
+  for (let r = 0; r < GUESSES; r++) {
+    if (r < words.length) {
+      const w = words[r], m = marks[r], fresh = r === revealRow;
+      const label = [...w].map((c, i) => `${c} ${markName[m[i]]}`).join(', ');
+      html += `<div class="row" role="img" aria-label="${label}">` + [...w].map((c, i) =>
+        `<span class="tile ${m[i]}${fresh ? ' new' : ''}" style="--d:${i * 90}ms">${c}</span>`).join('') + '</div>';
+    } else if (r === words.length && st === 'playing') {
+      html += `<div class="row" aria-label="${typed ? 'Your guess: ' + typed : 'Your guess'}">` + Array.from({ length }, (_, i) =>
+        `<span class="tile${i < typed.length ? ' filled' : ''}">${typed[i] || ''}</span>`).join('') + '</div>';
+    } else {
+      html += '<div class="row" aria-hidden="true">' + '<span class="tile"></span>'.repeat(length) + '</div>';
+    }
+  }
+  $('board').innerHTML = html;
+  revealRow = -1;
+
+  const keys = Object.fromEntries(game.keyboard().map(s => [s[0], s[1]]));
+  const keyLabel = { c: ', right place', p: ', in the word', a: ', not in the word' };
+  const kb = ROWS.map((row, i) => '<div class="krow">' +
+    (i === 2 ? '<button class="key wide" data-key="enter">Enter</button>' : '') +
+    [...row].map(c => `<button class="key${keys[c] ? ' ' + keys[c] : ''}" data-key="${c}" aria-label="${c}${keyLabel[keys[c]] || ''}">${c}</button>`).join('') +
+    (i === 2 ? '<button class="key wide" data-key="back" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>' : '') +
+    '</div>').join('');
+  $('keyboard').innerHTML = kb;
+  fit();
+}
+// The tiles take whatever height is left, as in the app
+function fit() {
+  const wrap = $('boardWrap'), w = Math.min(wrap.clientWidth - 24, 340), h = wrap.clientHeight - 8;
+  const size = Math.floor(Math.max(28, Math.min(58, (w - (length - 1) * 6) / length, (h - 5 * 6) / GUESSES)));
+  document.documentElement.style.setProperty('--tile', size + 'px');
+}
+
+// ---- Sheets
+function openSheet(d) { if (!d.open) d.showModal(); }
+let countdownTimer;
+function openResult() {
+  clearTimeout(finishTimer);
+  const s = stats(), st = game.status(), words = game.words();
+  $('rWhat').textContent = `${mode === 'daily' ? 'Daily' : 'Practice'} · ${length} letters`;
+  $('rDate').textContent = mode === 'daily' ? longDate(day) : '';
+  $('rDate').hidden = mode !== 'daily';
+  $('headline').textContent = st === 'won' ? `Solved in ${words.length}` : st === 'lost' ? game.answer().toUpperCase() : mode === 'daily' ? 'Still playing' : 'Practice';
+  $('rPattern').innerHTML = game.marks().map(m => '<div>' + [...m].map(c => `<i class="${c}"></i>`).join('') + '</div>').join('');
+  $('rPattern').hidden = !words.length;
+  $('rStats').innerHTML = [[s.played, 'Played'], [s.solved, 'Solved'], [s.streak, 'Streak'], [s.best, 'Best']]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const most = Math.max(1, ...s.counts), today = mode === 'daily' && st === 'won' ? words.length : 0;
+  $('rDist').innerHTML = s.counts.map((n, i) =>
+    `<div aria-label="${i + 1} guesses: ${n} games"><em>${i + 1}</em><span class="${i + 1 === today ? 'on' : ''}" style="width:${Math.max(0, n / most * 100)}%">${n}</span></div>`).join('');
+  const tick = () => {
+    const now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const min = Math.max(0, Math.floor((midnight - now) / 60000));
+    $('rCountdown').textContent = `Next daily word in ${Math.floor(min / 60)} h ${min % 60} min`;
+  };
+  $('rCountdown').hidden = mode !== 'daily';
+  clearInterval(countdownTimer); tick(); countdownTimer = setInterval(tick, 30000);
+  let actions = '';
+  if (mode === 'daily') actions += `<button class="pill" data-act="practice">Practice a ${length}-letter word</button>`;
+  else if (st !== 'playing') actions += '<button class="pill" data-act="new">New practice word</button>';
+  if (st !== 'playing') actions += '<button class="pill outline" data-act="share">Share the pattern</button>';
+  $('rActions').innerHTML = actions;
+  openSheet($('result'));
+}
+async function share(button) {
+  const text = shareText();
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'Copied';
+  } catch (e) {
+    if (e && e.name !== 'AbortError') button.textContent = 'Could not share';
+  }
+}
+
+// ---- Events
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.key) {
+    const k = b.dataset.key;
+    if (k === 'enter') submit(); else if (k === 'back') deleteLetter(); else type(k);
+  } else if (b.dataset.mode) setMode(b.dataset.mode);
+  else if (b.dataset.len) setLength(+b.dataset.len);
+  else if (b.id === 'seeResult' || b.id === 'resultBtn') openResult();
+  else if (b.id === 'aboutBtn') openSheet($('about'));
+  else if (b.hasAttribute('data-close')) b.closest('dialog').close();
+  else if (b.dataset.act === 'practice') { $('result').close(); setMode('practice'); }
+  else if (b.dataset.act === 'new') { $('result').close(); newPractice(); }
+  else if (b.dataset.act === 'share') share(b);
+});
+// Tapping outside a sheet closes it
+for (const d of document.querySelectorAll('dialog')) {
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => clearInterval(countdownTimer));
+}
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Enter') { if (e.target.closest && e.target.closest('button') && !e.target.dataset.key) return; e.preventDefault(); submit(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); deleteLetter(); }
+  else if (/^[a-z]$/i.test(e.key)) type(e.key.toLowerCase());
+});
+addEventListener('resize', fit);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDay(); });
+addEventListener('focus', refreshDay);
+
+$('rules').textContent = `Find the hidden word in ${GUESSES} guesses. Pick ${MIN} to ${MAX} letters. Each guess marks every letter:`;
+// The notice as written, with each paragraph's lines joined to fit
+$('notice').textContent = wordListNotice().split('\n\n').map(p => p.split('\n').join(' ').replace(/ {2,}/g, ' ')).join('\n\n');
+load();
+// For tests and the browser console
+window.wordrDebug = { get game() { return game; }, load, stats, shareText };
+</script>
+</body>
+</html>

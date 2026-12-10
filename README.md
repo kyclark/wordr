@@ -1,13 +1,30 @@
 # wordr
 
-A word-guessing game for iPhone: find a hidden word of 4 to 7 letters in
+A word-guessing game for iPhone and the web: find a hidden word of 4 to 7 letters in
 6 guesses. After each guess, every letter is marked as in the right
 place, elsewhere in the word, or not in it. There is a daily word (the
 same for everyone on that date) and unlimited practice games.
 
+**Play it in a browser:** https://kyclark.github.io/wordr/ (on an
+iPhone, Share → Add to Home Screen keeps it with your apps).
+
 This repository holds the rules and word lists, as a Rust library; the
-Swift package that brings them to iOS (`ios/WordrCore`); and the SwiftUI
-app (`ios/Wordr`).
+Swift package that brings them to iOS (`ios/WordrCore`); the SwiftUI
+app (`ios/Wordr`); and the web page (`web/`), which runs the same Rust
+compiled to WebAssembly, so the daily word is the same in both.
+
+## Running the web page
+
+```
+$ rustup target add wasm32-unknown-unknown
+$ cargo install wasm-bindgen-cli --version 0.2.130 --locked
+$ ./web/build.sh
+$ python3 -m http.server 8080 -d web
+```
+
+Then open http://localhost:8080. The `wasm-bindgen-cli` version must
+match the `wasm-bindgen` version in `Cargo.toml`. Every push to main
+publishes the page to GitHub Pages.
 
 ## Try it in a terminal
 

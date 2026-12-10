@@ -2,9 +2,12 @@
 //! word of 4 to 7 letters in 6 guesses. After each guess, every letter is
 //! marked as in the right place, elsewhere in the word, or absent.
 //!
-//! This crate has no user interface; the iOS app calls it.
+//! This crate has no user interface; the iOS app calls it through UniFFI
+//! (`ffi.rs`) and the web page through WebAssembly (`wasm.rs`).
 
 mod ffi;
+#[cfg(target_arch = "wasm32")]
+mod wasm;
 mod words;
 
 use std::{collections::BTreeMap, fmt};

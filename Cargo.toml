@@ -10,7 +10,8 @@ publish = false
 
 [lib]
 # lib: tests and examples; staticlib: the iOS app; cdylib: what
-# uniffi-bindgen reads to write the Swift bindings
+# uniffi-bindgen reads to write the Swift bindings, and the WebAssembly
+# module for web/
 crate-type = ["lib", "staticlib", "cdylib"]
 
 [[bin]]
@@ -24,3 +25,13 @@ bindgen = ["uniffi/cli"]
 [dependencies]
 thiserror = "2"
 uniffi = "0.33"
+
+# The web page (web/): wasm-bindgen-cli must be this same version
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+
+# For web/build.sh: a smaller download, without changing the iOS build
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true

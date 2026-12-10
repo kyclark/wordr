@@ -1,1 +1,3 @@
 /target
+# Built by web/build.sh
+/web/pkg/
