@@ -4,11 +4,15 @@
 //!
 //! This crate has no user interface; the iOS app calls it.
 
+mod ffi;
 mod words;
 
 use std::{collections::BTreeMap, fmt};
 
+pub use ffi::{GuessRefused, GuessRow, SetupError, WordrGame};
 pub use words::{answer_count, is_allowed};
+
+uniffi::setup_scaffolding!();
 
 /// The shortest and longest words
 pub const MIN_LEN: usize = 4;
@@ -18,7 +22,9 @@ pub const MAX_GUESSES: usize = 6;
 
 /// What a guess shows about one letter. Better marks compare greater, so
 /// a key on the keyboard shows the best mark its letter has had.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, uniffi::Enum,
+)]
 pub enum Mark {
     /// Not in the word (or not as many times as guessed)
     Absent,
@@ -28,7 +34,7 @@ pub enum Mark {
     Correct,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum Status {
     Playing,
     Won,

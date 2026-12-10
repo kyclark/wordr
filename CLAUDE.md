@@ -1,8 +1,8 @@
 # wordr
 
 Rules and word lists for a word-guessing game for iPhone, written for
-the user's wife. The Rust library (`src/`) will be called from a SwiftUI
-app through UniFFI; that part is not built yet, and needs Xcode.
+the user's wife. The Rust library (`src/`) is called from a SwiftUI app
+through UniFFI (the app itself is not written yet).
 
 ## Decisions (the user's)
 
@@ -25,6 +25,22 @@ app through UniFFI; that part is not built yet, and needs Xcode.
   daily words changed for everyone.
 - `Game::random(len, seed)`: the app passes a random seed.
 - Refused guesses (wrong length, not a word, game over) do not count.
+
+## Swift
+
+- `src/ffi.rs` is all Swift sees: `WordrGame` (daily/random
+  constructors, guess, status, guesses, keyboard, answer) with UniFFI
+  types (u32, String). Keep rules out of it; they belong in `lib.rs`.
+- The app saves a game as its length, date or seed, and the words
+  guessed, and restores it by guessing them again
+  (`test_restore_by_replay`).
+- `ios/build-xcframework.sh` (needs Xcode and the Rust targets
+  aarch64-apple-ios and aarch64-apple-ios-sim) writes the Swift
+  bindings and `WordrFFI.xcframework` into the Swift package
+  `ios/WordrCore`. Both are generated and git-ignored: rerun it after
+  any change to `src/` or `words/`.
+- The `uniffi-bindgen` binary needs `--features bindgen`, so CI and
+  `cargo test` do not build it.
 
 ## Word lists
 
