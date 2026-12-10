@@ -38,7 +38,8 @@ simulator. To put it on an iPhone:
 
 1. Xcode › Settings › Accounts: sign in with an Apple ID.
 2. In the project, Wordr target › Signing & Capabilities: choose your
-   team (a free "Personal Team" works). If Xcode says the bundle
+   team (a free "Personal Team" works). Ken's team is already set in
+   the project. If Xcode says the bundle
    identifier is taken, change `io.github.kyclark.wordr` to something
    of your own.
 3. Connect the iPhone, turn on Developer Mode on it (Settings › Privacy

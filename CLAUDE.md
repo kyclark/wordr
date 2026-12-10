@@ -64,7 +64,8 @@ the user's wife. The Rust library (`src/`) is called from the SwiftUI app
   arguments, to open a sheet for screenshots.
 - Build for the simulator: from `ios/Wordr`,
   `xcodebuild build -project Wordr.xcodeproj -scheme Wordr -destination 'platform=iOS Simulator,name=iPhone 17'`.
-  Signing needs the user's team, chosen in Xcode; it is not committed.
+  The user's team ID is committed in the project (their choice), so
+  signing works on a fresh checkout.
 
 ## Word lists
 
