@@ -8,4 +8,19 @@ authors = ["Ken Youens-Clark <kyclark@gmail.com>"]
 # A personal app's library, not for crates.io
 publish = false
 
+[lib]
+# lib: tests and examples; staticlib: the iOS app; cdylib: what
+# uniffi-bindgen reads to write the Swift bindings
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+required-features = ["bindgen"]
+
+[features]
+# Only for generating the Swift bindings (ios/build-xcframework.sh)
+bindgen = ["uniffi/cli"]
+
 [dependencies]
+thiserror = "2"
+uniffi = "0.33"

@@ -1,8 +1,8 @@
 # wordr
 
 Rules and word lists for a word-guessing game for iPhone, written for
-the user's wife. The Rust library (`src/`) will be called from a SwiftUI
-app through UniFFI; that part is not built yet, and needs Xcode.
+the user's wife. The Rust library (`src/`) is called from the SwiftUI app
+(`ios/Wordr`) through UniFFI (`ios/WordrCore`).
 
 ## Decisions (the user's)
 
@@ -26,6 +26,46 @@ app through UniFFI; that part is not built yet, and needs Xcode.
 - `Game::random(len, seed)`: the app passes a random seed.
 - Refused guesses (wrong length, not a word, game over) do not count.
 
+## Swift
+
+- `src/ffi.rs` is all Swift sees: `WordrGame` (daily/random
+  constructors, guess, status, guesses, keyboard, answer) with UniFFI
+  types (u32, String). Keep rules out of it; they belong in `lib.rs`.
+- The app saves a game as its length, date or seed, and the words
+  guessed, and restores it by guessing them again
+  (`test_restore_by_replay`).
+- `ios/build-xcframework.sh` (needs Xcode and the Rust targets
+  aarch64-apple-ios and aarch64-apple-ios-sim) writes the Swift
+  bindings and `WordrFFI.xcframework` into the Swift package
+  `ios/WordrCore`. Both are generated and git-ignored: rerun it after
+  any change to `src/` or `words/`.
+- Swift tests (`ios/WordrCore/Tests`) check that Swift reaches Rust;
+  after the build script, run them in a simulator with
+  `xcodebuild test -scheme WordrCore -destination 'platform=iOS Simulator,name=iPhone 17'`
+  from `ios/WordrCore`. CI does not run them.
+- The `uniffi-bindgen` binary needs `--features bindgen`, so CI and
+  `cargo test` do not build it.
+
+## The app (`ios/Wordr`)
+
+- The design, "Ink & Marigold", was approved on a design canvas: cool
+  light ground, indigo #3A43A8 for the right place (a square tile),
+  marigold #F0B429 for elsewhere (a round tile), faded grey for absent.
+  Shapes as well as colours tell the marks apart. Light mode only for
+  now. Colours are in `Theme.swift`.
+- `GameModel.swift` drives a `WordrGame`, saves guesses in UserDefaults
+  (keys listed in its doc comment), and keeps daily results per length
+  for the stats. The rules stay in Rust.
+- `Wordr.xcodeproj` was written by hand, with a folder-synchronised
+  group: new files in `ios/Wordr/Wordr/` join the target by
+  themselves. It links the local package `../WordrCore`.
+- The icon is drawn by `tools/make-icon.py`.
+- Debug builds take `-show result` or `-show about` as launch
+  arguments, to open a sheet for screenshots.
+- Build for the simulator: from `ios/Wordr`,
+  `xcodebuild build -project Wordr.xcodeproj -scheme Wordr -destination 'platform=iOS Simulator,name=iPhone 17'`.
+  Signing needs the user's team, chosen in Xcode; it is not committed.
+
 ## Word lists
 
 `words/` holds the generated lists; `tools/make-words.py` makes them
@@ -41,6 +81,8 @@ not run code from the downloaded sources; the script only reads them.
   (spoilers).
 - Run `cargo fmt` (80 columns) and
   `cargo clippy --all-targets -- -D warnings` before committing.
-- `.gitattributes` keeps `words/` byte for byte on Windows.
+- `.gitattributes` keeps `words/` byte for byte on any checkout.
 - CI (`.github/workflows/ci.yml`): fmt, tests, clippy, and the
-  examples on Linux, macOS, and Windows.
+  examples, on Linux only (the user's choice: macOS runners are scarce
+  and costly on a private repository). The iOS build and Swift tests
+  are run locally.
