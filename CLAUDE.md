@@ -39,6 +39,11 @@ through UniFFI (the app itself is not written yet).
   bindings and `WordrFFI.xcframework` into the Swift package
   `ios/WordrCore`. Both are generated and git-ignored: rerun it after
   any change to `src/` or `words/`.
+- Swift tests (`ios/WordrCore/Tests`) check that Swift reaches Rust;
+  after the build script, run them in a simulator with
+  `xcodebuild test -scheme WordrCore -destination 'platform=iOS Simulator,name=iPhone 17'`
+  from `ios/WordrCore`. CI does not run them (no Xcode on its Linux and
+  Windows runners, and macOS runners are scarce).
 - The `uniffi-bindgen` binary needs `--features bindgen`, so CI and
   `cargo test` do not build it.
 

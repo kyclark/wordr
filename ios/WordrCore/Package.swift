@@ -18,5 +18,6 @@ let package = Package(
             // UniFFI's generated code predates Swift 6's strict checks
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .testTarget(name: "WordrCoreTests", dependencies: ["WordrCore"]),
     ]
 )
