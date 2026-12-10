@@ -47,6 +47,8 @@ simulator. To put it on an iPhone:
 
 With a free Apple ID the app stops opening after 7 days; run it from
 Xcode again to renew it. A paid developer account makes that a year.
+See `PUBLISHING.md` for sharing it more widely (TestFlight or the App
+Store).
 
 ## Rules
 

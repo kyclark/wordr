@@ -67,6 +67,14 @@ the user's wife. The Rust library (`src/`) is called from the SwiftUI app
   The user's team ID is committed in the project (their choice), so
   signing works on a fresh checkout.
 
+## Publishing
+
+Not decided. `PUBLISHING.md` holds the notes: free vs. paid Apple
+accounts, TestFlight, the App Store review risk (copycat rules), and a
+checklist (privacy policy, encryption setting, acknowledgements
+including UniFFI's MPL-2.0, screenshots, name check, EU trader status).
+Do not submit anything to Apple without the user's go-ahead.
+
 ## Word lists
 
 `words/` holds the generated lists; `tools/make-words.py` makes them
