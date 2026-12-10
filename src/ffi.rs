@@ -147,6 +147,12 @@ pub fn max_guesses() -> u32 {
     MAX_GUESSES as u32
 }
 
+/// The word lists' copyright notice, which the app must show in full
+#[uniffi::export]
+pub fn word_list_notice() -> String {
+    include_str!("../words/SCOWL-COPYRIGHT").to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -192,6 +198,7 @@ mod tests {
         let a = WordrGame::random(7, 99).unwrap().answer();
         assert_eq!(a, WordrGame::random(7, 99).unwrap().answer());
         assert_eq!((min_length(), max_length(), max_guesses()), (4, 7, 6));
+        assert!(word_list_notice().starts_with("Copyright 2000-2026 by Kevin"));
     }
 
     // Saving and restoring: the same game, guessed again, ends up the same

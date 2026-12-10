@@ -5,9 +5,9 @@ A word-guessing game for iPhone: find a hidden word of 4 to 7 letters in
 place, elsewhere in the word, or not in it. There is a daily word (the
 same for everyone on that date) and unlimited practice games.
 
-This repository holds the rules and word lists, as a Rust library, and
-the Swift package that brings them to iOS (`ios/WordrCore`). The SwiftUI
-app that uses it is still to come.
+This repository holds the rules and word lists, as a Rust library; the
+Swift package that brings them to iOS (`ios/WordrCore`); and the SwiftUI
+app (`ios/Wordr`).
 
 ## Try it in a terminal
 
@@ -30,8 +30,22 @@ $ ./ios/build-xcframework.sh
 ```
 
 This writes the Swift bindings and `WordrFFI.xcframework` into
-`ios/WordrCore`, a Swift package an Xcode project can add as a local
-package. Run it again after changing the Rust code or the word lists.
+`ios/WordrCore`, the Swift package the app uses. Run it again after
+changing the Rust code or the word lists.
+
+Then open `ios/Wordr/Wordr.xcodeproj` in Xcode and run it in a
+simulator. To put it on an iPhone:
+
+1. Xcode › Settings › Accounts: sign in with an Apple ID.
+2. In the project, Wordr target › Signing & Capabilities: choose your
+   team (a free "Personal Team" works). If Xcode says the bundle
+   identifier is taken, change `io.github.kyclark.wordr` to something
+   of your own.
+3. Connect the iPhone, turn on Developer Mode on it (Settings › Privacy
+   & Security), pick it as the destination, and Run.
+
+With a free Apple ID the app stops opening after 7 days; run it from
+Xcode again to renew it. A paid developer account makes that a year.
 
 ## Rules
 

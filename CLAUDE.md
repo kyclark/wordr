@@ -1,8 +1,8 @@
 # wordr
 
 Rules and word lists for a word-guessing game for iPhone, written for
-the user's wife. The Rust library (`src/`) is called from a SwiftUI app
-through UniFFI (the app itself is not written yet).
+the user's wife. The Rust library (`src/`) is called from the SwiftUI app
+(`ios/Wordr`) through UniFFI (`ios/WordrCore`).
 
 ## Decisions (the user's)
 
@@ -45,6 +45,26 @@ through UniFFI (the app itself is not written yet).
   from `ios/WordrCore`. CI does not run them.
 - The `uniffi-bindgen` binary needs `--features bindgen`, so CI and
   `cargo test` do not build it.
+
+## The app (`ios/Wordr`)
+
+- The design, "Ink & Marigold", was approved on a design canvas: cool
+  light ground, indigo #3A43A8 for the right place (a square tile),
+  marigold #F0B429 for elsewhere (a round tile), faded grey for absent.
+  Shapes as well as colours tell the marks apart. Light mode only for
+  now. Colours are in `Theme.swift`.
+- `GameModel.swift` drives a `WordrGame`, saves guesses in UserDefaults
+  (keys listed in its doc comment), and keeps daily results per length
+  for the stats. The rules stay in Rust.
+- `Wordr.xcodeproj` was written by hand, with a folder-synchronised
+  group: new files in `ios/Wordr/Wordr/` join the target by
+  themselves. It links the local package `../WordrCore`.
+- The icon is drawn by `tools/make-icon.py`.
+- Debug builds take `-show result` or `-show about` as launch
+  arguments, to open a sheet for screenshots.
+- Build for the simulator: from `ios/Wordr`,
+  `xcodebuild build -project Wordr.xcodeproj -scheme Wordr -destination 'platform=iOS Simulator,name=iPhone 17'`.
+  Signing needs the user's team, chosen in Xcode; it is not committed.
 
 ## Word lists
 
