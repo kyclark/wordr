@@ -1,0 +1,46 @@
+# wordr
+
+Rules and word lists for a word-guessing game for iPhone, written for
+the user's wife. The Rust library (`src/`) will be called from a SwiftUI
+app through UniFFI; that part is not built yet, and needs Xcode.
+
+## Decisions (the user's)
+
+- Original game with the same mechanics as the well-known one, NOT a
+  copy: its own name and look, no NYT branding, colors, or answer list.
+- Rust core + SwiftUI. A daily word plus unlimited games. Word lengths
+  4 to 7, chosen by the player; 6 guesses at every length.
+- Personal use: installed from Xcode, not the App Store. `publish =
+  false`. License BSD-3-Clause (the word lists carry their own notice).
+
+## Behavior
+
+- `score()` marks letters; a letter in place is matched first, then
+  others from the left, each answer letter used once.
+- `Game::daily(year, month, day, len)` takes the phone's local date.
+  The day is counted from 2026-01-01; each length's answers are
+  shuffled once with the crate's own SplitMix64 (never `rand`, whose
+  output may change between versions) and used in that order.
+  `test_daily_words_fixed` pins real days' words: if it fails, the
+  daily words changed for everyone.
+- `Game::random(len, seed)`: the app passes a random seed.
+- Refused guesses (wrong length, not a word, game over) do not count.
+
+## Word lists
+
+`words/` holds the generated lists; `tools/make-words.py` makes them
+from downloaded ESDB (SCOWL) and LDNOOBW lists, which are not kept here.
+Read `words/README.md` before changing them. Keep `words/SCOWL-COPYRIGHT`
+with any copy of the lists, including in the app (an About screen). Do
+not run code from the downloaded sources; the script only reads them.
+
+## Development
+
+- `cargo test`; `cargo run --example play` to play in a terminal;
+  `cargo run --example daily YEAR MONTH DAY` prints a day's words
+  (spoilers).
+- Run `cargo fmt` (80 columns) and
+  `cargo clippy --all-targets -- -D warnings` before committing.
+- `.gitattributes` keeps `words/` byte for byte on Windows.
+- CI (`.github/workflows/ci.yml`): fmt, tests, clippy, and the
+  examples on Linux, macOS, and Windows.

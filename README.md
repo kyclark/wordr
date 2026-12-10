@@ -1,0 +1,45 @@
+# wordr
+
+A word-guessing game for iPhone: find a hidden word of 4 to 7 letters in
+6 guesses. After each guess, every letter is marked as in the right
+place, elsewhere in the word, or not in it. There is a daily word (the
+same for everyone on that date) and unlimited practice games.
+
+This repository holds the rules and word lists, as a Rust library. The
+SwiftUI app that uses it is still to come.
+
+## Try it in a terminal
+
+```
+$ cargo run --example play            # today's 5-letter word
+$ cargo run --example play -- 7       # today's 7-letter word
+$ cargo run --example play -- 6 any   # a random 6-letter word
+```
+
+`=` marks a letter in the right place, `+` one elsewhere in the word,
+and `.` one that is not in it.
+
+## Rules
+
+- A guess must be a word of the right length from the allowed list.
+  Refused guesses do not count.
+- A letter guessed more times than the word has it is marked absent
+  for the extra times.
+- The daily word comes from the date alone, so every phone gets the same
+  one. Each length goes through all of its answers before repeating
+  (about 4 to 7 years).
+
+## Word lists
+
+From the English Speller Database (SCOWL) by Kevin Atkinson; see
+`words/README.md` for how they were made and `words/SCOWL-COPYRIGHT` for
+its notice.
+
+## License
+
+The code is under the BSD 3-Clause License (`LICENSE`). The word lists
+carry the ESDB notice in `words/SCOWL-COPYRIGHT`.
+
+## Author
+
+Ken Youens-Clark <kyclark@gmail.com>

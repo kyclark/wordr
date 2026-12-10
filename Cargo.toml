@@ -1,0 +1,11 @@
+[package]
+name = "wordr"
+version = "0.1.0"
+edition = "2024"
+description = "Rules and word lists for wordr, a word-guessing game"
+license = "BSD-3-Clause"
+authors = ["Ken Youens-Clark <kyclark@gmail.com>"]
+# A personal app's library, not for crates.io
+publish = false
+
+[dependencies]
