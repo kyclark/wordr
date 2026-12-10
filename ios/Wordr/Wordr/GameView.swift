@@ -7,27 +7,24 @@ struct GameView: View {
     @State private var showResult = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            controls.padding(.top, 10)
-            Text(messageText)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Theme.muted)
-                .frame(height: 40)
-                .animation(nil, value: messageText)
-            BoardView()
-            Spacer(minLength: 12)
-            if model.status != .playing {
-                Button(model.mode == .daily ? "See today's result" : "See result") {
-                    showResult = true
-                }
-                .buttonStyle(PillButton())
-                .transition(.opacity)
+        GeometryReader { geo in
+            // Short phones (an iPhone SE) get tighter spacing and keys;
+            // the tiles take whatever height is left
+            let compact = geo.size.height < 720
+            let keyHeight: CGFloat = compact ? 46 : 52
+            let gap: CGFloat = compact ? 4 : 10
+            let messageHeight: CGFloat = compact ? 44 : 52
+            let fixed = 48 + gap + 44 + messageHeight + 12 + (keyHeight * 3 + 16) + 8
+            VStack(spacing: 0) {
+                header
+                controls.padding(.top, gap)
+                messageRow.frame(height: messageHeight)
+                BoardView(maxHeight: geo.size.height - fixed)
+                Spacer(minLength: 12)
+                KeyboardView(keyHeight: keyHeight)
             }
-            Spacer(minLength: 12)
-            KeyboardView()
+            .padding(.bottom, 8)
         }
-        .padding(.bottom, 8)
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .sheet(isPresented: $showAbout) { AboutView() }
@@ -47,6 +44,24 @@ struct GameView: View {
                 try? await Task.sleep(for: .seconds(1.2))
                 showResult = true
             }
+        }
+    }
+
+    /// The date, a refusal, or once the game is over, a button to the result
+    @ViewBuilder
+    private var messageRow: some View {
+        if model.status != .playing && model.message == nil {
+            Button {
+                showResult = true
+            } label: {
+                Text(messageText + " · See result")
+            }
+            .buttonStyle(PillButton(compact: true))
+        } else {
+            Text(messageText)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.muted)
+                .animation(nil, value: messageText)
         }
     }
 
@@ -134,12 +149,13 @@ struct IconButton: View {
 
 struct PillButton: ButtonStyle {
     var filled = true
+    var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
-            .padding(.horizontal, 22)
-            .frame(minHeight: 50)
+            .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
+            .padding(.horizontal, compact ? 18 : 22)
+            .frame(minHeight: compact ? 40 : 50)
             .frame(maxWidth: filled ? nil : .infinity)
             .foregroundStyle(filled ? .white : Theme.ink)
             .background(Capsule().fill(filled ? Theme.ink : .clear))

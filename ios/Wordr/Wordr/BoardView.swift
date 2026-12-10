@@ -4,10 +4,14 @@ import WordrCore
 /// Six rows of tiles: the guesses, the word being typed, then empty rows
 struct BoardView: View {
     @Environment(GameModel.self) private var model
+    /// The height the board may take
+    let maxHeight: CGFloat
 
     var body: some View {
         let n = model.length
-        let size = min(58, ((320 - CGFloat(n - 1) * 6) / CGFloat(n)).rounded(.down))
+        let byWidth = (320 - CGFloat(n - 1) * 6) / CGFloat(n)
+        let byHeight = (maxHeight - 5 * 6) / 6
+        let size = max(28, min(58, byWidth, byHeight).rounded(.down))
         VStack(spacing: 6) {
             ForEach(0..<model.maxGuesses, id: \.self) { r in
                 row(r, size: size)

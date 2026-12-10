@@ -4,6 +4,7 @@ import WordrCore
 /// The on-screen keyboard; each key shows the best mark its letter has had
 struct KeyboardView: View {
     @Environment(GameModel.self) private var model
+    var keyHeight: CGFloat = 52
     private let rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
 
     var body: some View {
@@ -26,7 +27,7 @@ struct KeyboardView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .frame(height: 52 * 3 + 16)
+        .frame(height: keyHeight * 3 + 16)
         .padding(.horizontal, 6)
     }
 
@@ -47,7 +48,7 @@ struct KeyboardView: View {
             Text(letter.uppercased())
                 .font(.system(size: 19, weight: .semibold, design: .rounded))
                 .foregroundStyle(text)
-                .frame(width: width, height: 52)
+                .frame(width: width, height: keyHeight)
                 .background(fill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay {
                     // Ruled out: an outline, not a filled key
@@ -72,7 +73,7 @@ struct KeyboardView: View {
                 }
             }
             .foregroundStyle(Theme.ink)
-            .frame(width: width, height: 52)
+            .frame(width: width, height: keyHeight)
             .background(Theme.key, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(KeyPress())
